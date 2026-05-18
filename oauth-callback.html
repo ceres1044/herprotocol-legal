@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HerProtocol — Returning to the app</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root {
+    --cream:#f5e6cf;
+    --teal:#274747;
+    --teal-ink:#1d3636;
+    --marigold:#fcb833;
+    --rose:#b47498;
+    --muted:rgba(39,71,71,0.62);
+  }
+  html,body{margin:0;background:var(--cream);color:var(--teal-ink);
+    font-family:-apple-system,BlinkMacSystemFont,"DM Sans","Helvetica Neue",system-ui,sans-serif;
+    min-height:100vh;display:flex;align-items:center;justify-content:center;}
+  main{max-width:420px;padding:32px 28px;text-align:center;}
+  .mark{display:flex;justify-content:center;gap:8px;margin-bottom:28px;}
+  .mark span{width:14px;height:14px;border-radius:99px;display:inline-block;}
+  h1{font-family:Georgia,"DM Serif Display",serif;font-weight:400;font-size:26px;line-height:1.2;
+    margin:0 0 14px;letter-spacing:-0.01em;}
+  p{margin:0 0 12px;line-height:1.55;font-size:15px;}
+  .muted{color:var(--muted);font-size:13px;margin-top:18px;}
+  a.fallback{display:inline-block;margin-top:18px;color:var(--teal);text-decoration:none;
+    border-bottom:1px dotted currentColor;cursor:pointer;font-size:14px;}
+</style>
+</head>
+<body>
+<main>
+  <div class="mark" aria-hidden="true">
+    <span style="background:var(--marigold);opacity:0.78"></span>
+    <span style="background:var(--rose);opacity:0.55"></span>
+    <span style="background:var(--teal)"></span>
+  </div>
+  <h1>Returning to HerProtocol…</h1>
+  <p>You can close this tab.</p>
+  <p class="muted">If the app didn't open, make sure HerProtocol is installed on this iPhone.</p>
+  <a class="fallback" id="retry">Try opening HerProtocol again</a>
+</main>
+
+<script>
+/*
+  OAuth callback bouncer.
+
+  Oura's developer portal rejects custom URL schemes (dev.jingchen.herprotocol://...)
+  with "invalid_redirect_uri" — they only accept HTTPS URLs. So we register THIS
+  page as the OAuth redirect, and forward whatever Oura passes us (code + state, or
+  error params) to the iOS app via its registered custom URL scheme.
+
+  Nothing on this page is logged, persisted, or sent to any third party. The OAuth
+  code is short-lived (~10 min) and useless without the PKCE code_verifier held by
+  the iOS app, so the brief HTTPS hop is not a meaningful exposure.
+*/
+(function () {
+  var scheme = "dev.jingchen.herprotocol://oura-callback";
+  var query  = window.location.search || "";
+  var target = scheme + query;
+
+  // Try immediately
+  window.location.replace(target);
+
+  // Fallback link in case the auto-redirect was suppressed
+  document.getElementById("retry").addEventListener("click", function (e) {
+    e.preventDefault();
+    window.location.href = target;
+  });
+})();
+</script>
+</body>
+</html>
